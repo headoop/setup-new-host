@@ -1,0 +1,120 @@
+---
+- name: Gnome apps setup
+  hosts: local
+  vars:
+    target_user: 'cs'  # the user we want to setup
+  become: true
+  # connection: local
+  gather_facts: true
+
+  tasks:
+
+    - name: Update all packages on Arch
+      community.general.pacman:
+        update_cache: true
+        upgrade: true
+      changed_when: false
+      when: ansible_facts["os_family"] == "Archlinux"
+
+    - name: Install Gnome and some gui programs on Arch
+      community.general.pacman:
+        name:
+          - bitwarden
+          - cava
+          - chromium
+          - darktable
+          - dconf-editor
+          - dms-shell
+          - dms-shell-niri
+          - easytag
+          - eog
+          - feh
+          - ffmpeg
+          - ffmpegthumbnailer
+          - firefox
+          - firefox-i18n-de
+          - gdm
+          - gimp
+          - gnome
+          - gnome-browser-connector
+          - gnu-free-fonts
+          - gparted
+          - gramps
+          - hunspell
+          - hunspell-de
+          - hyphen
+          - hyphen-de
+          - keepassxc
+          - kitty
+          - kitty-shell-integration
+          - libmythes
+          - libreoffice-fresh
+          - libreoffice-fresh-de
+          - matugen
+          - mplayer
+          - mpv
+          - mythes-de
+          - niri
+          - openra
+          - papers
+          - rawtherapee
+          - qt6-multimedia-ffmpeg
+          - seahorse
+          - shotwell
+          - syncthing
+          - solaar
+          - swaync
+          - swayosd
+          - texstudio
+          - thunderbird
+          - thunderbird-i18n-de
+          - gnu-free-fonts
+          - noto-fonts
+          - ttf-bitstream-vera
+          - ttf-caladea
+          - ttf-carlito
+          - ttf-cascadia-code-nerd
+          - ttf-cascadia-mono-nerd
+          - ttf-dejavu
+          - ttf-fira-code
+          - ttf-fira-sans
+          - ttf-firacode-nerd
+          - ttf-hack-nerd
+          - ttf-hannom
+          - ttf-inconsolata
+          - ttf-jetbrains-mono
+          - ttf-jetbrains-mono-nerd
+          - ttf-liberation
+          - ttf-linux-libertine
+          - ttf-material-symbols-variable
+          - ttf-meslo-nerd
+          - ttf-nerd-fonts-symbols
+          - ttf-nerd-fonts-symbols-common
+          - ttf-noto-nerd
+          - ttf-roboto
+          - woff2-font-awesome
+          - ueberzug
+          - udiskie
+          - vlc
+          - waybar
+          - xclip
+          - xdg-desktop-portal-gtk
+          - xwayland-satellite
+        state: present
+      when: ansible_facts["os_family"] == "Archlinux"
+
+    - name: Set kitty theme
+      include_role:
+        name: kitty-theme
+      when: ansible_facts["os_family"] == "Archlinux"
+
+    # - name: Install gui apps from AUR
+    #   include_role:
+    #     name: aur-apps-gui
+    #   when: ansible_os_family == 'Archlinux'
+
+    - name: "Enable gdm"
+      service:
+        name: gdm
+        enabled: true
+      when: ansible_facts["os_family"] == "Archlinux"

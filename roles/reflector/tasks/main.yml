@@ -1,0 +1,56 @@
+- name: Update pacman cache
+  community.general.pacman:
+    update_cache: true
+
+- name: Install reflector
+  community.general.pacman:
+    name: reflector
+    state: present
+
+- name: Add NoExtract setting
+  ansible.builtin.lineinfile:
+    path: /etc/pacman.conf
+    insertafter: '^#NoExtract '
+    line: NoExtract = mirrorlist.pacnew
+    backup: true
+
+- name: Add --country to reflector.conf
+  ansible.builtin.lineinfile:
+    path: /etc/xdg/reflector/reflector.conf
+    regexp: '# --country'
+    insertafter: '# --country'
+    line: --country Germany
+
+- name: Add --latest to reflector.conf
+  ansible.builtin.lineinfile:
+    path: /etc/xdg/reflector/reflector.conf
+    regexp: '--latest'
+    line: --latest 15
+
+- name: Add --score to reflector.conf
+  ansible.builtin.lineinfile:
+    path: /etc/xdg/reflector/reflector.conf
+    line: --score 10
+
+- name: Add --sort to reflector.conf
+  ansible.builtin.lineinfile:
+    path: /etc/xdg/reflector/reflector.conf
+    regexp: '--sort'
+    line: --sort rate
+
+- name: Add --fastest to reflector.conf
+  ansible.builtin.lineinfile:
+    path: /etc/xdg/reflector/reflector.conf
+    line: --fastest 5
+
+# reflector is run weekly via reflector.timer:
+- name: Enable reflector.timer
+  ansible.builtin.systemd_service:
+    name: reflector.timer
+    state: started
+    enabled: true
+
+- name: Start reflector.service once to update mirrorlist
+  ansible.builtin.service:
+    name: reflector
+    state: started

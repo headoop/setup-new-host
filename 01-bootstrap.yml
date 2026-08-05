@@ -1,0 +1,244 @@
+---
+- name: Machine setup
+  hosts: local
+  # connection: local
+  vars:
+    target_user: "cs"  # the user we want to setup
+    second_user: "hart"
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Create password locked user
+      user:
+        name: "{{ second_user }}"
+        state: present
+        password_lock: yes
+
+    - name: Create some dirs for user
+      include_role:
+        name: dirs
+
+    - name: Update and upgrade all packages on Debian/Ubuntu
+      ansible.builtin.apt:
+        update_cache: yes
+        cache_valid_time: 3600
+        upgrade: yes
+      when: ansible_facts["os_family"] == "Debian" or ansible_facts["os_family"] == "Ubuntu"
+
+    - name: Install needed programs on Debian/Ubuntu
+      ansible.builtin.apt:
+        name:
+          - vim
+          - neovim
+          - fish
+          - vcsh
+          - myrepos
+          - tmux
+          - git
+          - curl
+          - fzf
+          - ripgrep
+          - zoxide
+          - fd-find
+          - npm
+          - kitty-terminfo
+          - bat
+          - less
+        state: present
+      when: ansible_facts["os_family"] == "Debian" or ansible_facts["os_family"] == "Ubuntu"
+
+    - name: Upgrade all packages on Redhat/CentOS
+      ansible.builtin.yum:
+        name: "*"
+        state: latest
+      when: ansible_facts["os_family"] == "RedHat"
+
+    - name: Install needed programs on RedHat/CentOS
+      ansible.builtin.yum:
+        name:
+          - vim-enhanced
+          - neovim
+          - fish
+          - vcsh
+          - myrepos
+          - tmux
+          - git
+          - curl
+          - fzf
+          - ripgrep
+          - zoxide
+          - fd-find
+          - nodejs-npm
+          - kitty-terminfo
+          - bat
+          - git-delta
+          - less
+        state: present
+      when: ansible_facts["os_family"] == "RedHat"
+
+    - name: Upgrade pacman keyring
+      community.general.pacman:
+        name: archlinux-keyring
+        state: latest
+        update_cache: true
+      when: ansible_facts["os_family"] == "Archlinux"
+
+    - name: Update and upgrade all packages on Arch
+      community.general.pacman:
+        update_cache: true
+        upgrade: true
+      when: ansible_facts["os_family"] == "Archlinux"
+
+    - name: Install amd-ucode
+      community.general.pacman:
+        name: amd-ucode
+      when: ansible_facts["os_family"] == "Archlinux" and ansible_facts["processor"][1] == "AuthenticAMD" and ansible_facts["virtualization_role"] == "host"
+
+    - name: Install intel-ucode
+      community.general.pacman:
+        name: intel-ucode
+      when: ansible_facts["os_family"] == "Archlinux" and ansible_facts["processor"][1] == "GenuineIntel" and ansible_facts["virtualization_role"] == "host"
+
+    - name: Install needed programs on Arch
+      community.general.pacman:
+        name:
+          - atuin
+          - base
+          - base-devel
+          - bash-completion
+          - bat
+          - bind  # has dig
+          - btop
+          - chezmoi
+          - curl
+          - dust
+          - elinks
+          - eza
+          - fakeroot
+          - fd
+          - fish
+          - fisher
+          - fzf
+          - gdu
+          - git
+          - git-delta
+          - highlight
+          - htop
+          - inetutils
+          - jq
+          - jrnl
+          - keyd
+          - kitty-terminfo
+          - lazygit
+          - less
+          - lesspipe
+          - lsd
+          - lshw
+          - lsof
+          - lynx
+          - myrepos
+          - ncdu
+          - neovim
+          - npm
+          - openssh
+          - pass
+          - pkgfile
+          - plocate
+          - pnpm
+          - pwgen
+          - python-pip
+          - python-pipx
+          - python-pynvim
+          - ranger
+          - ripgrep
+          - shellcheck
+          - sshpass
+          - starship
+          - sudo
+          - the_silver_searcher
+          - tig
+          - tldr
+          - tmux
+          - tree
+          - unzip
+          - vcsh
+          - vi
+          - vim
+          - vivid
+          - wget
+          - wipe
+          - yazi
+          - zoxide
+          - zsh
+        state: present
+      when: ansible_facts["os_family"] == "Archlinux"
+
+    - name: Ensure {{ target_user }} has zsh shell
+      ansible.builtin.user:
+        name: "{{ target_user }}"
+        shell: /usr/bin/zsh       # Defaults to /bin/bash
+
+    - name: Ensure de_DE.UTF-8 locale exists
+      community.general.locale_gen:
+        name: de_DE.UTF-8
+        state: present
+
+    - name: Ensure en_US.UTF-8 locale exists
+      community.general.locale_gen:
+        name: en_US.UTF-8
+        state: present
+
+    - name: Enable service sshd
+      ansible.builtin.systemd_service:
+        name: sshd
+        enabled: true
+      when: ansible_facts["os_family"] == "Archlinux" or ansible_facts["os_family"] == "Debian" or ansible_facts["os_family"] == "Ubuntu"
+
+    - name: Make sure sshd is running
+      ansible.builtin.systemd_service:
+        state: started
+        name: sshd
+      when: ansible_facts["os_family"] == "Archlinux" or ansible_facts["os_family"] == "Debian" or ansible_facts["os_family"] == "Ubuntu"
+
+    - name: Create ssh keys
+      include_role:
+        name: ssh-keys
+
+    - name: Create git config
+      include_role:
+        name: git-config
+
+    - name: Copy git ignore file
+      include_role:
+        name: git-ignore
+
+    # - name: Install yay (Archlinux)
+    #   include_role:
+    #     name: arch-yay
+    #   when: ansible_facts["os_family"] == "Archlinux"
+
+    # - name: Install some fish plugins
+    #   include_role:
+    #     name: fish-fisher
+    #   when: ansible_facts["os_family"] == "Archlinux"
+
+    - name: Npm install neovim
+      community.general.npm:
+        name: neovim
+        global: true
+        state: present
+
+    - name: Setup vconsole
+      include_role:
+        name: vconsole
+
+    - import_tasks: tasks/systemd-timesyncd.yml
+    - import_tasks: tasks/keyd.yml
+
+  handlers:
+    - name: Reload keyd service if configuration changed
+      ansible.builtin.systemd:
+        name: keyd
+        state: restarted
+      when: keyd_config_status.changed

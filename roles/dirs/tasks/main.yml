@@ -1,0 +1,52 @@
+---
+#
+
+- name: Create /home/{{ target_user }}/.local/bin if it does not exist
+  ansible.builtin.file:
+    path: /home/{{ target_user }}/.local/bin
+    state: directory
+    mode: '0755'
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+
+- name: Create /home/{{ target_user }}/.config/autostart if it does not exist
+  ansible.builtin.file:
+    path: /home/{{ target_user }}/.config/autostart
+    state: directory
+    mode: '0755'
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+
+- name: Create /home/{{ target_user }}/Dateien/src/git if it does not exist
+  ansible.builtin.file:
+    path: /home/{{ target_user }}/Dateien/src/git
+    state: directory
+    mode: '0755'
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+
+- name: Create /home/{{ target_user }}/Dateien/src/github if it does not exist
+  ansible.builtin.file:
+    path: /home/{{ target_user }}/Dateien/src/github
+    state: directory
+    mode: '0755'
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+
+- name: Create a symbolic link to git dir
+  ansible.builtin.file:
+    src: /home/{{ target_user }}/Dateien/src/git
+    dest: /home/{{ target_user }}/git
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+    state: link
+    follow: false
+
+- name: Create a symbolic link to github dir
+  ansible.builtin.file:
+    src: /home/{{ target_user }}/Dateien/src/github
+    dest: /home/{{ target_user }}/github
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+    state: link
+    follow: false

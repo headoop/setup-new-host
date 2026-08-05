@@ -1,0 +1,6 @@
+---
+# vars file for arch-yay
+# homedir: "{{ lookup('env','HOME') }}"
+target_user: 'cs'
+homedir: "/home/{{ target_user }}"
+srcdir: "{{ homedir }}/github"

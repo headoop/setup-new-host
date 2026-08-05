@@ -1,0 +1,21 @@
+---
+- name: Gnome extensions
+  hosts: local
+  become: true
+  become_user: 'cs'
+  roles:
+    - role: gnome_extensions
+      vars:
+        gnome_extension_ids:
+          - 307   # dash to dock
+          - 3956  # GNOME Fuzzy App Search
+          - 744   # Hide Activities Button
+          - 4099  # No overview at start-up
+          - 5489  # Search Light
+          - 5660  # Weather or Not
+          - 615   # AppIndicator and KStatusNotifierItem Support
+          - 4928  # Media Label and Controls (Mpris Label)
+          - 5090  # Space Bar
+          - 4548  # Tactile
+          - 3843  # Just Perfection
+          - 3396  # Color Picker

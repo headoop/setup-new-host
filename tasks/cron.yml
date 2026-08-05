@@ -1,0 +1,228 @@
+---
+# do not add an entry for recollindex here, this is already done in role recoll
+
+- name: Enable service cronie (cron)
+  ansible.builtin.systemd_service:
+    name: cronie
+    enabled: true
+
+- name: Make sure cronie is running
+  ansible.builtin.systemd_service:
+    state: started
+    name: cronie
+
+- name: Crontab for root - lsblk
+  ansible.builtin.cron:
+    name: lsblk
+    job: lsblk > /home/user/Dateien/backups/partitionen-laufwerke-jazz.txt
+    user: root
+    minute: "37"
+    hour: "5"
+    weekday: "1"
+    disabled: true
+
+# - name: Crontab for root - backup-weekly.sh
+#   ansible.builtin.cron:
+#     name: backup-weekly.sh
+#     job: /usr/local/bin/backup-weekly.sh
+#     user: root
+#     minute: "34"
+#     hour: "5"
+#     weekday: "0"
+#     disabled: true
+
+# - name: Crontab for root - backup-daily.sh
+#   ansible.builtin.cron:
+#     name: backup-daily.sh
+#     job: /usr/local/bin/backup-daily.sh
+#     user: root
+#     minute: "45"
+#     hour: "5"
+#     disabled: true
+
+- name: Crontab for root - paccache
+  ansible.builtin.cron:
+    name: paccache
+    job: /usr/bin/paccache -rk2 --nocolor -v
+    user: root
+    minute: "5"
+    hour: "6"
+    weekday: "0"
+    disabled: true
+
+- name: Crontab for root - poweroff weekend
+  ansible.builtin.cron:
+    name: poweroff at weekend
+    job: /usr/sbin/systemctl poweroff -i
+    user: root
+    minute: "20"
+    hour: "7"
+    weekday: "6-7"
+    disabled: true
+
+- name: Crontab for root - poweroff workday
+  ansible.builtin.cron:
+    name: poweroff at working days
+    job: /usr/sbin/systemctl poweroff -i
+    user: root
+    minute: "15"
+    hour: "8"
+    weekday: "1-5"
+    disabled: true
+
+- name: Set MAILTO env for user
+  ansible.builtin.cron:
+    env: true
+    name: MAILTO
+    value: "user@example.com"
+    user: "{{ target_user }}"
+
+- name: Set CONTENT_TYPE env for user
+  ansible.builtin.cron:
+    env: true
+    name: CONTENT_TYPE
+    value: "text/plain; charset='utf-8'"
+    user: "{{ target_user }}"
+
+- name: Set CONTENT_TRANSFER_ENCODING env for user
+  ansible.builtin.cron:
+    env: true
+    name: CONTENT_TRANSFER_ENCODING
+    value: "8bit"
+    user: "{{ target_user }}"
+
+- name: Crontab for user - disk-free.sh
+  ansible.builtin.cron:
+    name: disk-free.sh
+    job: /usr/local/bin/disk-free.sh
+    user: "{{ target_user }}"
+    minute: "*/3"
+    disabled: true
+
+- name: Crontab for user - recollindex
+  ansible.builtin.cron:
+    name: recollindex
+    job: RCLCRON_RCLINDEX= RECOLL_CONFDIR="/home/{{ target_user }}/.recoll" recollindex > /dev/null 2>&1
+    user: "{{ target_user }}"
+    minute: "40"
+    hour: "5"
+    disabled: true
+
+- name: Crontab for user - recur
+  ansible.builtin.cron:
+    name: crontab for user - recur
+    job: todo.sh -d /home/user/.config/todo/config recur > /dev/null
+    user: "{{ target_user }}"
+    minute: "46"
+    hour: "5"
+    disabled: true
+
+- name: Crontab for user - bd
+  ansible.builtin.cron:
+    name: crontab for user - bd
+    job: /usr/local/bin/bd.sh
+    user: "{{ target_user }}"
+    minute: "47"
+    hour: "5"
+    disabled: true
+
+- name: Crontab for user - git-status.sh
+  ansible.builtin.cron:
+    name: crontab for user - git-status.sh
+    job: /home/user/.local/bin/git-status.sh
+    user: "{{ target_user }}"
+    minute: "59"
+    hour: "5"
+    day: "1"
+    disabled: true
+
+- name: Crontab for user - mailq
+  ansible.builtin.cron:
+    name: crontab for user - mailq
+    job: mailq
+    user: "{{ target_user }}"
+    minute: "1"
+    hour: "6"
+    weekday: "6"
+    disabled: true
+
+# - name: Crontab for user - mail-stats.sh
+#   ansible.builtin.cron:
+#     name: crontab for user - mail-stats.sh
+#     job: /home/user/.local/bin/mail-stats.sh
+#     user: "{{ target_user }}"
+#     minute: "2"
+#     hour: "6"
+#     day: "1"
+#     disabled: true
+
+- name: Crontab for user - shrinkcache.sh
+  ansible.builtin.cron:
+    name: crontab for user - shrinkcache.sh
+    job: /usr/local/bin/shrinkcache.sh
+    user: "{{ target_user }}"
+    minute: "3"
+    hour: "6"
+    day: "1"
+    disabled: true
+
+# - name: Crontab for user - Mia GMX
+#   ansible.builtin.cron:
+#     name: crontab for user - Mia GMX
+#     job: echo 'Mia GMX - mutt -F ~/.config/mutt/mutt-mia-rc' | mail -s "Mias GMX-Account einloggen" "$MAILTO"
+#     user: "{{ target_user }}"
+#     minute: "5"
+#     hour: "6"
+#     day: "1"
+#     month: "3,6,9,12"
+#     disabled: true
+
+- name: Crontab for user - gpg-tasks.sh
+  ansible.builtin.cron:
+    name: crontab for user - gpg-tasks.sh
+    job: /home/user/.local/bin/gpg-tasks.sh
+    user: "{{ target_user }}"
+    minute: "6"
+    hour: "6"
+    day: "1"
+    disabled: true
+
+# - name: Crontab for user - yaycache
+#   ansible.builtin.cron:
+#     name: crontab for user - yaycache
+#     job: /usr/bin/yaycache -r -k 2 -v --nocolor
+#     user: "{{ target_user }}"
+#     minute: "17"
+#     hour: "6"
+#     weekday: "7"
+#     disabled: true
+
+- name: Set MAILTO env for userin
+  ansible.builtin.cron:
+    env: true
+    name: MAILTO
+    value: "userin@example.com"
+    user: "{{ second_user }}"
+
+- name: Set CONTENT_TYPE env for userin
+  ansible.builtin.cron:
+    env: true
+    name: CONTENT_TYPE
+    value: "text/plain; charset='utf-8'"
+    user: "{{ second_user }}"
+
+- name: Set CONTENT_TRANSFER_ENCODING env for userin
+  ansible.builtin.cron:
+    env: true
+    name: CONTENT_TRANSFER_ENCODING
+    value: "8bit"
+    user: "{{ second_user }}"
+
+- name: Crontab for userin - bd
+  ansible.builtin.cron:
+    name: crontab for userin - bd
+    job: /usr/local/bin/bd.sh
+    user: "{{ second_user }}"
+    minute: "7"
+    hour: "6"
+    disabled: true

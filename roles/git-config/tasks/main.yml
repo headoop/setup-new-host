@@ -1,0 +1,178 @@
+---
+# generate git config
+
+- name: Git config init.defaultBranch
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: init.defaultBranch
+    scope: global
+    value: main
+
+- name: Git config user.name
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: user.name
+    scope: global
+    value: cs
+
+- name: Git config user.email
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: user.email
+    scope: global
+    value: cs@{{ ansible_facts["hostname"] }}
+
+- name: Git config core.excludesFile
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: core.excludesFile
+    scope: global
+    value: /home/cs/.gitignore
+
+- name: Git config color.ui
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: color.ui
+    scope: global
+    value: auto
+
+- name: Git config diff.tool
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: diff.tool
+    scope: global
+    value: vimdiff3
+
+- name: Git config difftool.vimdiff3.path
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: difftool.vimdiff3.path
+    scope: global
+    value: nvim
+
+- name: Git config merge.tool
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: merge.tool
+    scope: global
+    value: vimdiff3
+
+- name: Git config mergetool.vimdiff3.path
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: mergetool.vimdiff3.path
+    scope: global
+    value: nvim
+
+- name: Git config core.pager
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: core.pager
+    scope: global
+    value: delta
+
+- name: Git config interactive.diffFilter
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: interactive.diffFilter
+    scope: global
+    value: "delta --color-only --features=interactive"
+
+- name: Git config delta.interactive.keep-plus-minus-markers
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: delta.interactive.keep-plus-minus-markers
+    scope: global
+    value: false
+
+- name: Git config delta.features
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: delta.features
+    scope: global
+    value: decorations
+
+- name: Git config delta.navigate
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: delta.navigate
+    scope: global
+    value: true
+
+- name: Git config delta.line-numbers
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: delta.line-numbers
+    scope: global
+    value: true
+
+- name: Git config delta.decorations.commit-decoration-style
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: delta.decorations.commit-decoration-style
+    scope: global
+    value: "blue ul"
+
+- name: Git config delta.decorations.commit-style
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: delta.decorations.commit-style
+    scope: global
+    value: raw
+
+- name: Git config delta.decorations.file-style
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: delta.decorations.file-style
+    scope: global
+    value: omit
+
+- name: Git config delta.decorations.hunk-header-decoration-style
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: delta.decorations.hunk-header-decoration-style
+    scope: global
+    value: "blue box"
+
+- name: Git config delta.decorations.hunk-header-file-style
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: delta.decorations.hunk-header-file-style
+    scope: global
+    value: red
+
+- name: Git config delta.decorations.hunk-header-line-number-style
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: delta.decorations.hunk-header-line-number-style
+    scope: global
+    value: "#067a00"
+
+- name: Git config delta.decorations.hunk-header-style
+  become: true
+  become_user: "{{ target_user }}"
+  community.general.git_config:
+    name: delta.decorations.hunk-header-style
+    scope: global
+    value: "file line-number syntax"

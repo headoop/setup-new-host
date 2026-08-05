@@ -1,0 +1,31 @@
+- name: Install google-chrome with yay (Archlinux)
+  ansible.builtin.command: yay -S --noconfirm google-chrome
+  become: true
+  become_user: "{{ target_user }}"
+  args:
+    chdir: "/home/{{ target_user }}"
+    creates: /usr/bin/google-chrome-stable
+
+- name: Install masterpdfeditor with yay (Archlinux)
+  ansible.builtin.command: yay -S --noconfirm masterpdfeditor
+  become: true
+  become_user: "{{ target_user }}"
+  args:
+    chdir: "/home/{{ target_user }}"
+    creates: /usr/bin/masterpdfeditor5
+
+- name: Install betterbird with yay (Archlinux)
+  ansible.builtin.command: yay -S --noconfirm betterbird-de-bin
+  become: true
+  become_user: "{{ target_user }}"
+  args:
+    chdir: "/home/{{ target_user }}"
+    creates: /usr/bin/betterbird
+
+- name: Install wleave with yay (Archlinux)
+  ansible.builtin.command: yay -S --noconfirm wleave
+  become: true
+  become_user: "{{ target_user }}"
+  args:
+    chdir: "/home/{{ target_user }}"
+    creates: /usr/bin/wleave

@@ -1,0 +1,69 @@
+# - name: Install perl-test-* modules with pacman
+#   community.general.pacman:
+#     name:
+#       - perl-test-more
+#
+# - name: Install perl-test-class with yay (Archlinux)
+#   ansible.builtin.command: yay -S --noconfirm perl-test-class
+#   become: true
+#   become_user: "{{ target_user }}"
+#   args:
+#     chdir: "/home/{{ target_user }}"
+#     creates: /usr/share/perl5/vendor_perl/Test/Class.pm
+
+# - name: Install todotxt with yay (Archlinux)
+#   ansible.builtin.command: yay -S --noconfirm todotxt
+#   become: true
+#   become_user: "{{ target_user }}"
+#   args:
+#     chdir: "/home/{{ target_user }}"
+#     creates: /usr/bin/todo.sh
+
+- name: Git clone todo.txt-recurringtasks.Git
+  ansible.builtin.git:
+    repo: 'https://github.com/paulroub/todo.txt-recurring-tasks.git'
+    dest: /home/{{ target_user }}/Dateien/src/github/todo.txt-recurring-tasks
+  become: true
+  become_user: "{{ target_user }}"
+
+- name: Recur - perl Makefile.PL
+  ansible.builtin.command:
+    cmd: perl Makefile.PL
+    chdir: /home/{{ target_user }}/Dateien/src/github/todo.txt-recurring-tasks
+  become: true
+  become_user: "{{ target_user }}"
+
+# - name: Recur - make
+#   ansible.builtin.command: chdir=/home/{{ target_user }}/Dateien/src/github/todo.txt-recurring-tasks make
+#   become: true
+#   become_user: "{{ target_user }}"
+#
+# - name: Recur - make test
+#   ansible.builtin.command:
+#     cmd: make test
+#     chdir: /home/{{ target_user }}/Dateien/src/github/todo.txt-recurring-tasks
+#   become: true
+#   become_user: "{{ target_user }}"
+#
+# - name: Recur - make install
+#   ansible.builtin.command:
+#     cmd: make install
+#     chdir: /home/{{ target_user }}/Dateien/src/github/todo.txt-recurring-tasks
+#   become: true
+
+- name: Create /home/{{ target_user }}/.config/todo if it does not exist
+  ansible.builtin.file:
+    path: /home/{{ target_user }}/.config/todo
+    state: directory
+    mode: '0755'
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+
+- name: Copy config
+  ansible.builtin.copy:
+    src: config
+    dest: /home/{{ target_user }}/.config/todo/config
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+    mode: '0644'
+    backup: true

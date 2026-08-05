@@ -1,0 +1,19 @@
+# ~/.gitignore
+# from ansible-setup-home (setup-home.git)
+
+*~
+*.swp
+/.vscode
+/.idea
+/__pycache__
+/venv
+
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with 'go test -c'
+*.test

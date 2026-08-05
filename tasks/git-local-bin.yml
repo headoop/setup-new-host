@@ -1,0 +1,50 @@
+---
+- name: Git - clone needed repos to ~/git
+  become: true
+  become_user: "{{ target_user }}"
+  ansible.builtin.git:
+    repo: "https://github.com/headoop/{{ item.repo }}"
+    dest: /home/{{ target_user }}/Dateien/src/git/{{ item.repo }}
+    version: "{{ item.branch }}"
+  loop:
+    - { repo: 'arch-printer-install', branch: 'main' }
+    - { repo: 'backup-scripts', branch: 'testing' }
+    - { repo: 'birthday-wrapper', branch: 'main' }
+    - { repo: 'disk-free', branch: 'main' }
+    - { repo: 'insgitheader.nvim', branch: 'develop' }
+    - { repo: 'jobtools', branch: 'main' }
+    - { repo: 'nvim-for-root', branch: 'main' }
+    - { repo: 'pacman-list', branch: 'main' }
+    - { repo: 'recipe-search', branch: 'testing' }
+    - { repo: 'remove-umlauts-sh', branch: 'main' }
+    - { repo: 'setup-new-host', branch: 'develop' }
+    - { repo: 'shell-show-colors', branch: 'main' }
+    - { repo: 'shrinkcache-sh', branch: 'main' }
+    - { repo: 'vimrc-verylite', branch: 'testing' }
+    - { repo: 'zshrc-for-root', branch: 'main' }
+
+- name: Install files to /usr/local/bin - run 'install' target as root
+  community.general.make:
+    chdir: /home/{{ target_user }}/Dateien/src/git/{{ item }}
+    target: install
+  become: true
+  loop:
+    - backup-scripts
+    - birthday-wrapper
+    - disk-free
+    - pacman-list
+    - shrinkcache-sh
+
+# - name: Install files to ~/.local/bin - run 'install' target as user
+#   community.general.make:
+#     chdir: /home/{{ target_user }}/Dateien/src/git/{{ item }}
+#     target: install
+#   become: true
+#   become_user: "{{ target_user }}"
+#   loop:
+#     - music-sh
+#     - git-status
+#     - gnupg-tasks
+#     - mail-stats-pflogsumm
+#     - qemu-create-vm
+#     - sendfile

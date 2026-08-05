@@ -1,0 +1,40 @@
+---
+- name: Ensure keyd configuration directory exists
+  ansible.builtin.file:
+    path: /etc/keyd
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Create keyd default configuration file
+  ansible.builtin.copy:
+    dest: /etc/keyd/default.conf
+    content: |
+      [ids]
+
+      *
+
+      [main]
+
+      # Maps capslock to escape when pressed and control when held.
+      capslock = overload(control, esc)
+
+      # Remaps the escape key to capslock
+      # esc = capslock
+    owner: root
+    group: root
+    mode: '0644'
+  register: keyd_config_status
+
+# - name: Reload keyd service if configuration changed
+#   ansible.builtin.systemd:
+#     name: keyd
+#     state: restarted
+#   when: keyd_config_status.changed
+
+- name: Ensure keyd daemon is started and enabled on boot
+  ansible.builtin.systemd:
+    name: keyd
+    state: started
+    enabled: true

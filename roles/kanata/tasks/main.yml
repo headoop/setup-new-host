@@ -1,0 +1,91 @@
+---
+- name: Install kanata with yay (Archlinux)
+  ansible.builtin.command: yay -S --noconfirm kanata
+  become: true
+  become_user: "{{ target_user }}"
+  args:
+    chdir: "/home/{{ target_user }}"
+    creates: /usr/bin/kanata
+
+- name: Ensure group uinput exists
+  ansible.builtin.group:
+    name: uinput
+    state: present
+
+- name: Add user to group input and uinput
+  ansible.builtin.user:
+    name: "{{ target_user }}"
+    groups:
+      - input
+      - uinput
+    append: true
+
+- name: Create kanata config dir
+  ansible.builtin.file:
+    path: /home/{{ target_user }}/.config/kanata
+    state: directory
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+    mode: "0755"
+
+- name: Copy the kanata config file
+  ansible.builtin.copy:
+    src: config.kbd
+    dest: /home/{{ target_user }}/.config/kanata/config.kbd
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+    mode: "644"
+    force: false
+
+- name: Copy the udev rules file
+  ansible.builtin.copy:
+    src: 99-input.rules
+    dest: /etc/udev/rules.d/99-input.rules
+    owner: root
+    group: root
+    mode: "644"
+    force: false
+  register: result
+  ignore_errors: true
+
+- name: Restart udev
+  ansible.builtin.shell:
+    cmd: udevadm control --reload-rules && udevadm trigger
+  when: result is succeeded
+
+- name: Run modprobe uinput
+  community.general.modprobe:
+    name: uinput
+    state: present
+
+- name: Create user systemd dir
+  ansible.builtin.file:
+    path: /home/{{ target_user }}/.config/systemd/user
+    state: directory
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+    mode: "0755"
+
+- name: Copy kanata.service file
+  ansible.builtin.copy:
+    src: kanata.service
+    dest: /home/{{ target_user }}/.config/systemd/user/kanata.service
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+    mode: "644"
+  register: result
+
+# Will fail if user is not logged in
+- name: Enable kanata.service
+  ansible.builtin.service:
+    daemon_reload: true
+    name: kanata.service
+    enabled: true
+    scope: user
+  become: true
+  become_user: "{{ target_user }}"
+  ignore_errors: true
+
+- name: Print message
+  ansible.builtin.debug:
+    msg: logout and login user {{ target_user }}. If previous task failed, login as user and run "systemctl --user --enable kanata.service && systemctl --user start kanata.service"

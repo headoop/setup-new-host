@@ -1,0 +1,25 @@
+---
+- name: Restart Postfix
+  ansible.builtin.service:
+    name: postfix
+    state: restarted
+
+- name: Stop Postfix
+  ansible.builtin.service:
+    name: postfix
+    state: stopped
+
+- name: Newaliases
+  ansible.builtin.command: newaliases
+
+- name: Postmap recipient_canonical
+  ansible.builtin.command: postmap /etc/postfix/recipient_canonical
+
+- name: Postmap sender_canonical
+  ansible.builtin.command: postmap /etc/postfix/sender_canonical
+
+- name: Postmap sender_relayhosts
+  ansible.builtin.command: postmap /etc/postfix/sender_relayhosts
+
+- name: Postmap saslpass
+  ansible.builtin.command: postmap /etc/postfix/saslpass

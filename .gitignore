@@ -1,0 +1,6 @@
+src/
+pkg/
+aur-apps.txt
+pacman-apps.txt
+ansible-setup-pc-*
+ansible-setup-pc.tar.gz

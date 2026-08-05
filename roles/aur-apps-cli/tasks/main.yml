@@ -1,0 +1,55 @@
+- name: Install birthday with yay (Archlinux)
+  ansible.builtin.command: yay -S --noconfirm birthday
+  become: true
+  become_user: "{{ target_user }}"
+  args:
+    chdir: "/home/{{ target_user }}"
+    creates: /usr/bin/birthday
+
+- name: Install srm with yay (Archlinux)
+  ansible.builtin.command: yay -S --noconfirm srm
+  become: true
+  become_user: "{{ target_user }}"
+  args:
+    chdir: "/home/{{ target_user }}"
+    creates: /usr/bin/srm
+
+- name: Install pacdiff-pacman-hook-git with yay (Archlinux)
+  ansible.builtin.command: yay -S --noconfirm pacdiff-pacman-hook-git
+  become: true
+  become_user: "{{ target_user }}"
+  args:
+    chdir: "/home/{{ target_user }}"
+    creates: /usr/share/libalpm/hooks/90-pacdiff.hook
+
+- name: Install brscan4 with yay (Archlinux)
+  ansible.builtin.command: yay -S --noconfirm brscan4
+  become: true
+  become_user: "{{ target_user }}"
+  args:
+    chdir: "/home/{{ target_user }}"
+    creates: /opt/brother/scanner/brscan4/brsaneconfig4
+
+- name: Install needrestart with yay (Archlinux)
+  ansible.builtin.command: yay -S --noconfirm needrestart
+  become: true
+  become_user: "{{ target_user }}"
+  args:
+    chdir: "/home/{{ target_user }}"
+    creates: /usr/bin/needrestart
+
+- name: Install ttf-ms-fonts with yay (Archlinux)
+  ansible.builtin.command: yay -S --noconfirm ttf-ms-fonts
+  become: true
+  become_user: "{{ target_user }}"
+  args:
+    chdir: "/home/{{ target_user }}"
+    creates: /usr/share/fonts/TTF/Arial.TTF
+
+- name: Install yaycache yay (Archlinux)
+  ansible.builtin.command: yay -S --noconfirm yaycache
+  become: true
+  become_user: "{{ target_user }}"
+  args:
+    chdir: "/home/{{ target_user }}"
+    creates: /usr/bin/yaycache

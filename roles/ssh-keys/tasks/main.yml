@@ -1,0 +1,12 @@
+---
+# generate ssh keys
+
+- name: generate SSH key
+  vars:
+    ssh_key_filename: id_ed25519
+  user:
+    name: "{{ target_user }}"
+    generate_ssh_key: true
+    ssh_key_type: ed25519
+    ssh_key_file: ".ssh/{{ ssh_key_filename }}"
+    state: present

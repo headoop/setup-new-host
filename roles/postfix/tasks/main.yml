@@ -1,0 +1,166 @@
+---
+- name: Pacman Cache aktualisieren
+  community.general.pacman:
+    update_cache: true
+
+- name: Postfix installieren
+  community.general.pacman:
+    name: postfix
+    state: present
+
+- name: Setze Postfix-Konfiguration mittels postconf
+  ansible.builtin.command: "postconf -e '{{ item.key }}={{ item.value }}'"
+  loop: "{{ postfix_settings | dict2items }}"
+  # notify: Restart Postfix
+
+- name: Überprüfe Postfix Konfiguration (optional)
+  ansible.builtin.command: "postconf -n"
+  register: postfix_config
+  changed_when: false
+  ignore_errors: true
+
+- name: Debug main.cf
+  ansible.builtin.debug:
+    var: postfix_config.stdout_lines
+
+- name: Set root alias
+  ansible.builtin.lineinfile:
+    path: /etc/postfix/aliases
+    regexp: "^#root:"
+    line: "root: user@example.com"
+    backup: true
+    firstmatch: true
+    insertafter: true
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Newaliases
+
+
+- name: Create/edit recipient_canonical for user@HOSTNAME.local
+  ansible.builtin.lineinfile:
+    path: /etc/postfix/recipient_canonical
+    regexp: "^user@{{ ansible_hostname }}\\.local"
+    line: "user@{{ ansible_hostname }}.local user@example.com"
+    create: true
+    backup: true
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Postmap recipient_canonical
+
+- name: Create/edit recipient_canonical for user@HOSTNAME.fritz.box
+  ansible.builtin.lineinfile:
+    path: /etc/postfix/recipient_canonical
+    regexp: "^user@{{ ansible_hostname }}\\.fritz\\.box"
+    line: "user@{{ ansible_hostname }}.fritz.box user@example.com"
+    create: true
+    backup: true
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Postmap recipient_canonical
+
+- name: Create/edit recipient_canonical for root@HOSTNAME.local
+  ansible.builtin.lineinfile:
+    path: /etc/postfix/recipient_canonical
+    regexp: "^root@{{ ansible_hostname }}\\.local"
+    line: "root@{{ ansible_hostname }}.local user@example.com"
+    create: true
+    backup: true
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Postmap recipient_canonical
+
+- name: Create/edit recipient_canonical for root@HOSTNAME.fritz.box
+  ansible.builtin.lineinfile:
+    path: /etc/postfix/recipient_canonical
+    regexp: "^root@{{ ansible_hostname }}\\.fritz\\.box"
+    line: "root@{{ ansible_hostname }}.fritz.box user@example.com"
+    create: true
+    backup: true
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Postmap recipient_canonical
+
+- name: Create/edit sender_canonical for user
+  ansible.builtin.lineinfile:
+    path: /etc/postfix/sender_canonical
+    regexp: "^user\\s+"
+    line: "user user@example.com"
+    create: true
+    backup: true
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Postmap sender_canonical
+
+- name: Create/edit sender_canonical for user@HOSTNAME
+  ansible.builtin.lineinfile:
+    path: /etc/postfix/sender_canonical
+    regexp: "^user@{{ ansible_hostname }}\\s+"
+    line: "user@{{ ansible_hostname }} user@example.com"
+    create: true
+    backup: true
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Postmap sender_canonical
+
+- name: Create/edit sender_canonical for user@HOSTNAME.fritz.box
+  ansible.builtin.lineinfile:
+    path: /etc/postfix/sender_canonical
+    regexp: "^user@{{ ansible_hostname }}\\.fritz\\.box\\s+"
+    line: "user@{{ ansible_hostname }}.fritz.box user@example.com"
+    create: true
+    backup: true
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Postmap sender_canonical
+
+- name: Create/edit sender_canonical for root@HOSTNAME
+  ansible.builtin.lineinfile:
+    path: /etc/postfix/sender_canonical
+    regexp: "^root@{{ ansible_hostname }}\\s+"
+    line: "root@{{ ansible_hostname }} user@example.com"
+    create: true
+    backup: true
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Postmap sender_canonical
+
+- name: Create/edit sender_canonical for root@HOSTNAME.fritz.box
+  ansible.builtin.lineinfile:
+    path: /etc/postfix/sender_canonical
+    regexp: "^root@{{ ansible_hostname }}\\.fritz\\.box\\s+"
+    line: "root@{{ ansible_hostname }}.fritz.box user@example.com"
+    create: true
+    backup: true
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Postmap sender_canonical
+
+- name: Copy sender_relayhosts
+  ansible.builtin.copy:
+    src: sender_relayhosts
+    dest: /etc/postfix/sender_relayhosts
+    owner: root
+    group: root
+    mode: '0644'
+    backup: true
+  notify: Postmap sender_relayhosts
+
+- name: Copy saslpass
+  ansible.builtin.copy:
+    src: saslpass
+    dest: /etc/postfix/saslpass
+    owner: root
+    group: root
+    mode: '0600'
+    backup: true
+  notify: Postmap saslpass

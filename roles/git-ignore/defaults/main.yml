@@ -1,0 +1,5 @@
+---
+# vars file for git-ignore
+# homedir: "{{ lookup('env','HOME') }}"
+target_user: 'cs'
+homedir: "/home/{{ target_user }}"

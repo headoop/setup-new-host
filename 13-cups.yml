@@ -1,0 +1,59 @@
+---
+- name: Setup cups printing
+  hosts: local
+  become: true
+  # connection: local
+  gather_facts: true
+
+  tasks:
+    - name: Install cups
+      community.general.pacman:
+        name:
+          - cups
+          - lib32-gcc-libs
+          - brother-dcpj774dw
+
+    - name: Enable service cups
+      ansible.builtin.systemd_service:
+        name: cups
+        enabled: true
+
+    - name: Make sure cups is not running
+      ansible.builtin.systemd_service:
+        state: stopped
+        name: cups
+
+    - name: Edit cupsd.conf | BrowseLocalProtocols
+      lineinfile:
+        path: /etc/cups/cupsd.conf
+        regexp: BrowseLocalProtocols
+        line: BrowseLocalProtocols CUPS dnsd
+
+    - name: Edit cupsd.conf | BrowseOrder
+      lineinfile:
+        path: /etc/cups/cupsd.conf
+        insertafter: BrowseLocalProtocols
+        line: BrowseOrder allow,deny
+
+    - name: Edit cupsd.conf | BrowseAllow
+      lineinfile:
+        path: /etc/cups/cupsd.conf
+        insertafter: BrowseOrder
+        line: BrowseAllow 192.168.1.2
+
+    - name: Make sure cups is running
+      ansible.builtin.systemd_service:
+        state: started
+        name: cups
+
+    - name: Add printer Draft
+      command: lpadmin -E -p Draft -v lpd://BRW541379A0F2DF/BINARY_P1 -m Brother/brother_dcpj774dw_printer_en.ppd -L Wohnzimmer -o PageSize=A4 -o Duplex=DuplexNoTumble -o BRMonoColor=Mono -o BRMediaType=PlainDuplex -o BRResolution=PlainFast -D Draft -E
+
+    - name: Add printer GraustufenNormalDuplex
+      command: lpadmin -E -p GraustufenNormalDuplex -v lpd://BRW541379A0F2DF/BINARY_P1 -m Brother/brother_dcpj774dw_printer_en.ppd -L Wohnzimmer -o PageSize=A4 -o Duplex=DuplexNoTumble -o BRMonoColor=Mono -o BRMediaType=PlainDuplex -o BRResolution=PlainNormal -D GraustufenNormalDuplex -E
+
+    - name: Add printer FarbeNormalDuplex
+      command: lpadmin -E -p FarbeNormalDuplex -v lpd://BRW541379A0F2DF/BINARY_P1 -m Brother/brother_dcpj774dw_printer_en.ppd -L Wohnzimmer -o PageSize=A4 -o Duplex=DuplexNoTumble -o BRMonoColor=Color -o BRMediaType=PlainDuplex -o BRResolution=PlainNormal -D FarbeNormalDuplex -E
+
+    - name: Add printer FotoBestGlossy
+      command: lpadmin -E -p FotoBestGlossy -v lpd://BRW541379A0F2DF/BINARY_P1 -m Brother/brother_dcpj774dw_printer_en.ppd -L Wohnzimmer -o PageSize=A4 -o Duplex=None -o BRMonoColor=Color -o BRMediaType=Glossy -o BRResolution=Best -D FotoBestGlossy -E

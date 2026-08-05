@@ -1,0 +1,5 @@
+user@gmx.de          mail.gmx.net
+user@example.com        example.com:587
+@example.com              example.com:587
+@local                  example.com:587
+@fritz.box              example.com:587

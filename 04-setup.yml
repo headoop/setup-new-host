@@ -1,0 +1,129 @@
+---
+- name: Machine setup
+  hosts: local
+  vars:
+    target_user: "cs"  # the user we want to setup
+    second_user: "hart"
+  become: true
+  # connection: local
+  gather_facts: true
+
+  tasks:
+
+    # - name: Create user hart
+    #   ansible.builtin.user:
+    #     name: "{{ second_user }}"
+    #     password: "!"
+
+    - name: Update pacman keyring
+      community.general.pacman:
+        name: archlinux-keyring
+        state: latest
+        update_cache: true
+      when: ansible_facts["os_family"] == "Archlinux"
+
+    - name: Update all packages on Arch
+      community.general.pacman:
+        update_cache: true
+        upgrade: true
+      when: ansible_facts["os_family"] == "Archlinux"
+
+    - name: Install needed programs on Arch
+      community.general.pacman:
+        name:
+          - adobe-source-han-sans-otc-fonts
+          - adobe-source-han-serif-otc-fonts
+          - antiword
+          - aspell-de
+          - aspell-en
+          - atool
+          - bc
+          - bitwarden
+          - catdoc
+          - ccache
+          - cronie
+          - dua-cli
+          - ecryptfs-utils
+          - expac
+          - fclones
+          - glow
+          - grub-btrfs
+          - imagemagick
+          - inotify-tools
+          - libcaca
+          - usbutils
+          - luarocks
+          - mediainfo
+          - mpg123
+          - mutt
+          - neomutt
+          - networkmanager
+          - odt2txt
+          - p7zip
+          - pamixer
+          - pandoc-cli
+          - perl
+          - perl-image-exiftool
+          - pflogsumm
+          - poppler
+          - postfix
+          - procs
+          - python-chardet
+          - python-pillow
+          - recoll
+          - rsnapshot
+          - s-nail
+          - smartmontools
+          - swtpm
+          - texlive-basic
+          - texlive-binextra
+          - texlive-fontsrecommended
+          - texlive-langgerman
+          - texlive-latex
+          - texlive-latexrecommended
+          - transmission-cli
+          - ttf-hack-nerd
+          - unrtf
+          - vivid
+          - w3m
+          - yt-dlp
+        state: present
+      when: ansible_facts["os_family"] == "Archlinux"
+
+    - name: Install qemu on arch linux
+      community.general.pacman:
+        name:
+          - qemu-full
+          - virt-manager
+          - virt-viewer
+        state: present
+      when: ansible_facts["os_family"] == "Archlinux" and ansible_facts["os_family"] == "Archlinux" and ansible_facts["virtualization_role"] == "host"
+
+    - name: Enable smartd service
+      ansible.builtin.systemd_service:
+        name: smartd
+        enabled: true
+      when: ansible_facts["os_family"] == "Archlinux"
+
+    - name: Make sure smartd service is running
+      ansible.builtin.systemd_service:
+        name: smartd
+        state: started
+      when: ansible_facts["os_family"] == "Archlinux"
+
+    # - name: Install cli apps from AUR
+    #   include_role:
+    #     name: aur-apps-cli
+    #   when: ansible_facts["os_family"] == "Archlinux"
+
+    - name: Setup recoll
+      include_role:
+        name: recoll
+      when: ansible_facts["os_family"] == "Archlinux"
+
+    - name: Setup vconsole
+      include_role:
+        name: vconsole
+
+    - import_tasks: tasks/cron.yml
+    - import_tasks: tasks/git-local-bin.yml

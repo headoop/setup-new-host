@@ -1,0 +1,25 @@
+---
+- name: Edit /etc/systemd/timesyncd.conf - NTP
+  ansible.builtin.lineinfile:
+    path: /etc/systemd/timesyncd.conf
+    regexp: '^#NTP='
+    line: NTP=192.168.1.1
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Edit /etc/systemd/timesyncd.conf - FallbackNTP
+  ansible.builtin.lineinfile:
+    path: /etc/systemd/timesyncd.conf
+    regexp: '^#FallbackNTP='
+    line: FallbackNTP=0.arch.pool.ntp.org 1.arch.pool.ntp.org 2.arch.pool.ntp.org 3.arch.pool.ntp.org
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Start systemd-timesyncd
+  ansible.builtin.systemd_service:
+    name: systemd-timesyncd
+    enabled: true
+    state: restarted
+    daemon_reload: true

@@ -1,0 +1,9 @@
+---
+# Configure the virtual console.
+
+- name: add the /etc/vconsole.conf file
+  ansible.builtin.copy:
+    src: vconsole.conf
+    dest: /etc/vconsole.conf
+    mode: '0644'
+    owner: root

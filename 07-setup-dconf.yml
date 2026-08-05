@@ -1,0 +1,621 @@
+# WIP - still incomplete
+# use 04-gnome-keys.sh instead
+---
+- name: Dconf setup
+  hosts: local
+  vars:
+    target_user: 'cs'  # the user we want to setup
+  become: true
+  # connection: local
+  gather_facts: true
+
+  tasks:
+    - name: set icons/applications
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/desktop/background/picture-uri"
+        value: "'/usr/share/backgrounds/gnome/ring-l.jxl'"
+        state: present
+
+    - name: set locale de_DE.UTF-8
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/system/locale/region"
+        value: "'de_DE.UTF-8'"
+        state: present
+
+    - name: set input sources
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/desktop/input-sources/sources"
+        value: "[('xkb', 'de'), ('xkb', 'us')]"
+        state: present
+
+    - name: make capslock a ctrl key
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/desktop/input-sources/xkb-options"
+        value: "['caps:ctrl_modifier']"
+        state: present
+
+    - name: gtk - sort dirs before files
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gtk/Settings/FileChooser/sort-directories-first"
+        value: "true"
+        state: present
+
+    - name: gtk4 - sort dirs before files
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gtk/gtk4/Settings/FileChooser/sort-directories-first"
+        value: "true"
+        state: present
+
+    - name: nautilus default folder viewer
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/nautilus/preferences/default-folder-viewer"
+        value: "'list-view'"
+        state: present
+
+    - name: nautilus show create-link
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/nautilus/preferences/show-create-link"
+        value: "true"
+        state: present
+
+    - name: nautilus show delete-permanently
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/nautilus/preferences/show-delete-permanently"
+        value: "true"
+        state: present
+
+    - name: nautilus show delete-permanently
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/nautilus/icon-view/default-zoom-level"
+        value: "'large'"
+        state: present
+
+    - name: close window
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/desktop/wm/keybindings/close"
+        value: "['<Super>q']"
+        state: present
+
+    - name: open Gnome settings
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/settings-daemon/plugins/media-keys/control-center"
+        value: "['<Super>c']"
+        state: present
+
+    - name: open Gnome settings static
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/settings-daemon/plugins/media-keys/control-center-static"
+        value: "['<Super>c']"
+        state: present
+
+    - name: set volume steps to 2 percent
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/settings-daemon/plugins/media-keys/volume-step"
+        value: "2"
+        state: present
+
+    - name: clock show weekday
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/desktop/interface/clock-show-weekday"
+        value: "true"
+        state: present
+
+    - name: font aliasing
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/desktop/interface/font-antialiasing"
+        value: "'rgba'"
+        state: present
+
+    - name: num-lock state
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/desktop/peripherals/keyboard/numlock-state"
+        value: "true"
+        state: present
+
+    - name: remove old temp-files
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/desktop/privacy/remove-old-temp-files"
+        value: "true"
+        state: present
+
+    - name: remove old trash-files
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/desktop/privacy/remove-old-trash-files"
+        value: "true"
+        state: present
+
+    - name: no screen lock when screen saver (only on punk)
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/desktop/screensaver/lock-enabled"
+        value: "false"
+        state: present
+      when: ansible_hostname == 'punk'
+
+    - name: pgp keyservers
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/crypto/pgp/keyservers"
+        value: "['ldap://keyserver.pgp.com', 'hkps://keys.openpgp.org', 'hkps://keyserver.ubuntu.com']"
+        state: present
+
+    - name: tracker enable stemmer
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/freedesktop/Tracker3/FTS/enable-stemmer"
+        value: "true"
+        state: present
+
+    - name: Gnome Weather set automatic location
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/shell/weather/automatic-location"
+        value: "true"
+        state: present
+
+    - name: Gnome Weather set locations
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/shell/weather/locations"
+        value: "[<(uint32 2, <('Hamburg', 'EDDH', true, [(0.93607824966852793, 0.17453292519943295)], [(0.93462381444296339, 0.17453292519943295)])>)>]"
+        state: present
+
+    - name: set some world clocks
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/clocks/world-clocks"
+        value: "[{'location': <(uint32 2, <('Los Angeles', 'KCQT', true, [(0.59370283970450188, -2.0644336110828618)], [(0.59432360095955872, -2.063741622941031)])>)>}, {'location': <(uint32 2, <('New York', 'KNYC', true, [(0.71180344078725644, -1.2909618758762367)], [(0.71059804659265924, -1.2916478949920254)])>)>}, {'location': <(uint32 2, <('London', 'EGWU', false, [(0.89971722940307675, -0.007272211034407213)], [(0.89971722940307675, -0.007272211034407213)])>)>}, {'location': <(uint32 2, <('Berlin', 'EDDB', true, [(0.91426163401859872, 0.23591034304566436)], [(0.91658875132345297, 0.23387411976724018)])>)>}]"
+        state: present
+
+    - name: date and time
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/desktop/datetime/automatic-timezone"
+        value: "true"
+        state: present
+
+    - name: read EasyTAG default path
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/easytag/default-path"
+        state: read
+      register: result
+
+    - name: write EasyTAG default path
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/easytag/default-path"
+        value: "b'/home/cs/Musik'"
+        state: present
+      when: result is succeeded
+
+    - name: read EasyTAG sort mode
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/easytag/sort-mode"
+        state: read
+      register: result
+
+    - name: write EasyTAG sort mode
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/easytag/sort-mode"
+        value: "'ascending-track-number'"
+        state: present
+      when: result is succeeded
+
+    - name: read extension search-light switch-input-source
+      # will fail if extension is not installed
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/shell/extensions/search-light/shortcut-search"
+        state: read
+      register: result
+
+    - name: search-light shortcut-search
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/shell/extensions/search-light/shortcut-search"
+        value: "['<Super>space']"
+        state: present
+      when: result is succeeded
+
+    - name: search-light border-radius
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/shell/extensions/search-light/border-radius"
+        value: "1.03125"
+        state: present
+      when: result is succeeded
+
+    - name: search-light show-panel-icon
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/shell/extensions/search-light/show-panel-icon"
+        value: false
+        state: present
+      when: result is succeeded
+
+    - name: set key for switch input-source
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/desktop/wm/keybindings/switch-input-source"
+        value: "['<Super>k']"
+        state: present
+      when: result is succeeded
+
+    - name: set key for switch input-source-backward
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/desktop/wm/keybindings/switch-input-source-backward"
+        value: "['<Shift><Super>k']"
+        state: present
+      when: result is succeeded
+
+
+    - name: no dynamic workspaces
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/mutter/dynamic-workspaces"
+        value: "false"
+        state: present
+
+    - name: number of workspace
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/desktop/wm/preferences/num-workspaces"
+        # value: "10"
+        value: "9"
+        state: present
+
+    - name: favorite apps
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/shell/favorite-apps"
+        value: "['firefox.desktop', 'kitty.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.clocks.desktop', 'org.mozilla.Thunderbird.desktop', 'joplin.desktop', 'chromium.desktop']"
+        state: present
+
+    - name: read extension dash-to-dock hotkeys
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/shell/extensions/dash-to-dock/hot-keys"
+        state: read
+      register: result
+
+    - name: extension dash-to-dock no hotkeys
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/shell/extensions/dash-to-dock/hot-keys"
+        value: "false"
+        state: present
+      when: result is succeeded
+
+    - name: extension dash-to-dock apply-custom-theme
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/shell/extensions/dash-to-dock/apply-custom-theme"
+        value: "true"
+        state: present
+      when: result is succeeded
+
+    - name: extension dash-to-dock custom theme shrink
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/shell/extensions/dash-to-dock/custom-theme-shrink"
+        value: "true"
+        state: present
+      when: result is succeeded
+
+    - name: extension dash-to-dock show mounts
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/shell/extensions/dash-to-dock/show-mounts"
+        value: "false"
+        state: present
+      when: result is succeeded
+
+    - name: extension dash-to-dock show trash
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/shell/extensions/dash-to-dock/show-trash"
+        value: "true"
+        state: present
+      when: result is succeeded
+
+    - name: extension just-perfection
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/shell/extensions/just-perfection/animation"
+        state: read
+      register: result
+
+    - name: extension just-perfection animation
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/shell/extensions/just-perfection/animation"
+        value: "2"
+        state: present
+      when: result is succeeded
+
+    # - name: extension space-bar
+    #   become: true
+    #   become_user: '{{ target_user }}'
+    #   community.general.dconf:
+    #     key: "/org/gnome/shell/extensions/space-bar/behavior/position"
+    #     state: read
+    #   register: result
+    #
+    # - name: extension space-bar position
+    #   become: true
+    #   become_user: '{{ target_user }}'
+    #   community.general.dconf:
+    #     key: "/org/gnome/shell/extensions/space-bar/behavior/position"
+    #     value: "'center'"
+    #     state: present
+    #   when: result is succeeded
+
+    - name: extension weatherornot
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/shell/extensions/weatherornot/position"
+        state: read
+      register: result
+
+    - name: extension weatherornot position
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/shell/extensions/weatherornot/position"
+        value: "'clock-right-centered'"
+      when: result is succeeded
+
+    - name: unset switch-to-application key bindings
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/shell/keybindings/switch-to-application-{{ item }}"
+        value: "@as []"
+        state: present
+      loop: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+    - name: switch-to-workspace with Super+[0-9]
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/desktop/wm/keybindings/switch-to-workspace-{{ item.key }}"
+        value: "{{ item.value }}"
+        state: present
+      loop: "{{ keys | dict2items }}"
+      vars:
+        keys:
+          1: "['<Super>1']"
+          2: "['<Super>2']"
+          3: "['<Super>3']"
+          4: "['<Super>4']"
+          5: "['<Super>5']"
+          6: "['<Super>6']"
+          7: "['<Super>7']"
+          8: "['<Super>8']"
+          9: "['<Super>9']"
+          # 0: "['<Super>0']"
+
+    - name: switch to workspace left
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/desktop/wm/keybindings/switch-to-workspace-left"
+        value: "['<Control><Super>Left']"
+        state: present
+
+    - name: switch to workspace right
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/desktop/wm/keybindings/switch-to-workspace-right"
+        value: "['<Control><Super>Right']"
+        state: present
+
+    - name: move to monitor left
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/desktop/wm/keybindings/move-to-monitor-left"
+        value: "@as []"
+        state: present
+
+    - name: move to monitor right
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/desktop/wm/keybindings/move-to-monitor-right"
+        value: "@as []"
+        state: present
+
+    - name: move-to-workspace with Shift-Super+[0-9]
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/desktop/wm/keybindings/move-to-workspace-{{ item.key }}"
+        value: "{{ item.value }}"
+        state: present
+      loop: "{{ keys | dict2items }}"
+      vars:
+        keys:
+          1: "['<Shift><Super>1']"
+          2: "['<Shift><Super>2']"
+          3: "['<Shift><Super>3']"
+          4: "['<Shift><Super>4']"
+          5: "['<Shift><Super>5']"
+          6: "['<Shift><Super>6']"
+          7: "['<Shift><Super>7']"
+          8: "['<Shift><Super>8']"
+          9: "['<Shift><Super>9']"
+          # 0: "['<Shift><Super>0']"
+
+    # CUSTOM  KEYBINDINGS
+
+    - name: reset custom keybindings
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings"
+        state: absent
+
+    - name: reset custom keybindings - custom name
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom{{ item }}/name"
+        state: absent
+      loop: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+    - name: reset custom keybindings - custom command
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom{{ item }}/command"
+        state: absent
+      loop: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+    - name: reset custom keybindings - custom binding
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom{{ item }}/binding"
+        state: absent
+      loop: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+    - name: add custom key bindings
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings"
+        value: "['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom2/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom3/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom4/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom5/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom6/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom7/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom8/']"
+
+    - name: set custom keybindings - custom name
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom{{ item.key }}/name"
+        value: "{{ item.value }}"
+        state: present
+      loop: "{{ keys | dict2items }}"
+      vars:
+        keys:
+          0: "'Terminal'"
+          1: "'Browser'"
+          2: "'Mail'"
+          3: "'Files'"
+          4: "'Music'"
+          5: "'Suspend'"
+          6: "'Speakers'"
+          7: "'Headset'"
+          8: "'Notes'"
+
+    - name: set custom keybindings - custom command
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom{{ item.key }}/command"
+        value: "{{ item.value }}"
+        state: present
+      loop: "{{ keys | dict2items }}"
+      vars:
+        keys:
+          0: "'kitty'"
+          1: "'firefox'"
+          2: "'thunderbird'"
+          3: "'nautilus'"
+          4: "'/home/cs/.local/bin/music.sh'"
+          5: "'systemctl suspend'"
+          6: "'pactl set-default-sink alsa_output.pci-0000_14_00.6.analog-stereo'"
+          7: "'pactl set-default-sink alsa_output.usb-Sennheiser_Sennheiser_PC_8.2_USB_A002900200111439-00.analog-stereo'"
+          8: "'joplin-desktop'"
+
+    - name: set custom keybindings - custom binding
+      become: true
+      become_user: '{{ target_user }}'
+      community.general.dconf:
+        key: "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom{{ item.key }}/binding"
+        value: "{{ item.value }}"
+        state: present
+      loop: "{{ keys | dict2items }}"
+      vars:
+        keys:
+          0: "'<Super>Return'"
+          1: "'<Shift><Super>Return'"
+          2: "'<Control><Super>Return'"
+          3: "'<Super>f'"
+          4: "'<Super>F9'"
+          5: "'<Super><Shift>s'"
+          6: "'<Control><Alt>l'"
+          7: "'<Control><Alt>k'"
+          8: "'XF86HomePage'"
+

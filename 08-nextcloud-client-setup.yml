@@ -1,0 +1,15 @@
+- name: Nextcloud Client Setup
+  hosts: local
+  vars:
+    target_user: 'cs'  # the user we want to setup
+  # connection: local
+  gather_facts: true
+  become: true
+  become_user: '{{ target_user }}'
+
+  tasks:
+  - name: add Nextcloud client to Gnome autorstart
+    ansible.builtin.file:
+      src: /usr/share/applications/com.nextcloud.desktopclient.nextcloud.desktop
+      dest: ~/.config/autostart/Nextcloud.desktop
+      state: link

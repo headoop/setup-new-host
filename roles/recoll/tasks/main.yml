@@ -1,0 +1,23 @@
+---
+- name: Create recoll config dir
+  ansible.builtin.file:
+    path: /home/{{ target_user }}/.recoll
+    state: directory
+    mode: '0755'
+
+- name: Copy recoll.conf
+  ansible.builtin.copy:
+    src: recoll.conf
+    dest: /home/{{ target_user }}/.recoll
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+    mode: '0644'
+
+- name: Crontab for cs - recoll
+  ansible.builtin.cron:
+    name: recoll indexer
+    job: RCLCRON_RCLINDEX= RECOLL_CONFDIR="/home/cs/.recoll" recollindex > /dev/null 2>&1
+    user: "{{ target_user }}"
+    hour: "5"
+    minute: "32"
+    disabled: true

@@ -1,0 +1,70 @@
+---
+- name: Install mpd and ncmpcpp
+  community.general.pacman:
+    name:
+      - mpd
+      - ncmpcpp
+    state: present
+
+- name: Create directory for ncmpcpp
+  ansible.builtin.file:
+    path: /home/{{ target_user }}/.config/ncmpcpp
+    state: directory
+    mode: '0755'
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+
+- name: Copy ncmpcpp config
+  ansible.builtin.copy:
+    src: ncmpcpp_config
+    dest: /home/{{ target_user }}/.config/ncmpcpp/config
+    mode: '644'
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+
+- name: Create directory for mpd.conf and the playlists directory
+  ansible.builtin.file:
+    path: /home/{{ target_user }}/.config/mpd/playlists
+    state: directory
+    mode: '0755'
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+
+- name: Copy mpd config
+  ansible.builtin.copy:
+    src: mpd.conf
+    dest: /home/{{ target_user }}/.config/mpd/mpd.conf
+    mode: '644'
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+
+- name: Copy playlists
+  ansible.builtin.copy:
+    src: playlists/
+    dest: /home/{{ target_user }}/.config/mpd/playlists
+    mode: '644'
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+
+- name: Create user systemd dir
+  ansible.builtin.file:
+    path: /home/{{ target_user }}/.config/systemd/user
+    state: directory
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+    mode: "0755"
+
+# Will fail if user is not logged in
+- name: Enable mpd.service
+  ansible.builtin.service:
+    daemon_reload: true
+    name: mpd.service
+    enabled: true
+    scope: user
+  become: true
+  become_user: "{{ target_user }}"
+  ignore_errors: true
+
+- name: Print message
+  ansible.builtin.debug:
+    msg: logout and login user {{ target_user }}. If previous task failed, login as user and run "systemctl --user --enable mpd.service && systemctl --user start mpd.service"

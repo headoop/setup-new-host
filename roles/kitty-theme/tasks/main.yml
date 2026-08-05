@@ -1,0 +1,7 @@
+- name: Install kitty theme Kanagawa
+  ansible.builtin.command: kitty +kitten themes --reload-in=all Kanagawa
+  become: true
+  become_user: "{{ target_user }}"
+  args:
+    chdir: "/home/{{ target_user }}"
+    creates: "/home/{{ target_user }}/.config/kitty/current-theme.conf"

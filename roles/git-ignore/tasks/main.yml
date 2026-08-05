@@ -1,0 +1,10 @@
+---
+# Copy the gitignore file
+
+- name: Copy the gitignore file
+  ansible.builtin.copy:
+    src: dot.gitignore
+    dest: "{{ homedir }}/.gitignore"
+    owner: "{{ target_user }}"
+    group: "{{ target_user }}"
+    mode: '644'

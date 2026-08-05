@@ -1,0 +1,31 @@
+- name: Add fish plugins with fisher - fzf
+  ansible.builtin.command: fish -c "fisher install patrickf1/fzf.fish"
+  become: true
+  become_user: "{{ target_user }}"
+  args:
+    chdir: "/home/{{ target_user }}"
+    creates: "/home/{{ target_user }}/.config/fish/conf.d/fzf.fish"
+
+- name: Add fish plugins with fisher - puffer
+  ansible.builtin.command: fish -c "fisher install nickeb96/puffer-fish"
+  become: true
+  become_user: "{{ target_user }}"
+  args:
+    chdir: "/home/{{ target_user }}"
+    creates: "/home/{{ target_user }}/.config/fish/conf.d/puffer_fish_key_bindings.fish"
+
+- name: Add fish plugins with fisher - autopair
+  ansible.builtin.command: fish -c "fisher install jorgebucaran/autopair.fish"
+  become: true
+  become_user: "{{ target_user }}"
+  args:
+    chdir: "/home/{{ target_user }}"
+    creates: "/home/{{ target_user }}/.config/fish/conf.d/autopair.fish"
+
+- name: Add fish plugins with fisher - fish-eza
+  ansible.builtin.command: fish -c "fisher install plttn/fish-eza"
+  become: true
+  become_user: "{{ target_user }}"
+  args:
+    chdir: "/home/{{ target_user }}"
+    creates: "/home/{{ target_user }}/.config/fish/conf.d/fish-eza.fish"
